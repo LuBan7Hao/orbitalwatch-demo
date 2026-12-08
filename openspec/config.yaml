@@ -30,3 +30,12 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+context: |
+  语言:中文(简体)
+  所有 OpenSpec 产出物（包括 proposal.md、design.md、tasks.md 及 specs/ 目录下的文件）和交互过程，必须全部使用简体中文撰写。
+
+  本地化规范：
+  1. 代码路径、类名、变量名、函数名、SQL 语句保持英文原生格式
+  2. 通用技术术语（API、REST、Redis、JSON、Token、gRPC、TLE、SGP4 等）保留英文，不强行翻译
+  3. 业务描述、需求条目、设计思路、任务步骤、验收标准等叙述性文字一律用中文
+  4. 领域专有名词（如 ECI、TEME、J2 摄动、霍曼转移）首次出现可给「中文（英文原词）」形式

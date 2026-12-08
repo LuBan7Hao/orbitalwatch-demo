@@ -3,7 +3,7 @@ import type { ScenarioDescriptor } from '@contracts/index';
 /** Optional polar / sun-synchronous LEO scenario. Declarative data only. */
 export const POLAR_SSO: ScenarioDescriptor = {
   id: 'polar-sso',
-  name: 'Polar / SSO Earth Observer',
+  name: 'Polar / SSO Earth Observer', // machine-readable fallback; UI renders via i18n key `scenario.polar-sso`
   tle: [
     '1 40053U 14033A   24001.00000000  .00000000  00000-0  00000-0 0  9990',
     '2 40053  98.7000 200.0000 0012000  90.0000 270.0000 14.20000000 35006',

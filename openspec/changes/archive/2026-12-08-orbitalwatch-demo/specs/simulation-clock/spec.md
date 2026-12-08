@@ -1,63 +1,63 @@
-# Spec Delta
+# 规格增量
 
 ## Purpose
 
-Drives the demo's simulation time and owns the maneuver lifecycle so that time controls, maneuver planning, and execution state are centralized and visible to the UI and renderer.
+驱动演示的仿真时间并掌管机动生命周期，使时间控制、机动规划与执行状态集中管理，并对 UI 与渲染器可见。
 
 ## ADDED Requirements
 
-### Requirement: Time control
-The simulation clock SHALL support play, pause, selectable speed multipliers, single-step, and reset to the scenario epoch.
+### Requirement: 时间控制
+仿真时钟 SHALL 支持播放、暂停、可选倍速、单步以及恢复到场景历元。
 
-#### Scenario: Play and pause
-- **WHEN** the user plays or pauses the clock
-- **THEN** the clock's playing state changes accordingly and the reported epoch advances only while playing
+#### Scenario: 播放与暂停
+- **WHEN** 用户播放或暂停时钟
+- **THEN** 时钟的播放状态相应改变，且报告的历元仅在播放时推进
 
-#### Scenario: Speed multiplier
-- **WHEN** a speed multiplier is selected
-- **THEN** simulated seconds advance at that multiple of wall-clock seconds
+#### Scenario: 倍速
+- **WHEN** 选择某个倍速
+- **THEN** 仿真秒数按墙钟秒数的该倍数推进
 
-#### Scenario: Single step
-- **WHEN** the user requests a single step while paused
-- **THEN** the epoch advances by the configured step size without entering playing state
+#### Scenario: 单步
+- **WHEN** 用户在暂停状态下请求单步
+- **THEN** 历元按配置的步长前进，且不进入播放状态
 
-#### Scenario: Reset
-- **WHEN** the user resets the clock
-- **THEN** the epoch returns to the scenario's initial epoch and playback stops
+#### Scenario: 重置
+- **WHEN** 用户重置时钟
+- **THEN** 历元回到场景的初始历元且播放停止
 
-### Requirement: Maneuver lifecycle
-The simulation SHALL track a maneuver through planned, burning, completed, and aborted states and SHALL apply the delta-V at the planned burn epoch.
+### Requirement: 机动生命周期
+仿真 SHALL 跟踪机动经历 planned、burning、completed 与 aborted 状态，并 SHALL 在计划点火历元施加 Δv。
 
-#### Scenario: Plan a maneuver
-- **WHEN** a Hohmann maneuver is planned with a target altitude and burn epoch
-- **THEN** the maneuver enters the planned state and exposes its delta-V, flight time, and propellant estimate
+#### Scenario: 规划机动
+- **WHEN** 以目标高度与点火历元规划霍曼机动
+- **THEN** 机动进入 planned 状态并暴露其 Δv、飞行时间与推进剂估算
 
-#### Scenario: Execute burn
-- **WHEN** simulated time reaches the planned burn epoch while playing
-- **THEN** the maneuver transitions to burning, then to completed after its duration elapses, and the satellite state uses the post-maneuver orbit
+#### Scenario: 执行点火
+- **WHEN** 播放中仿真时间到达计划点火历元
+- **THEN** 机动先转入 burning，持续时长结束后转入 completed，卫星状态改用机动后轨道
 
-#### Scenario: Abort a maneuver
-- **WHEN** a planned or burning maneuver is aborted
-- **THEN** no further delta-V is applied and the maneuver records an aborted state
+#### Scenario: 中止机动
+- **WHEN** 规划中或点火中的机动被中止
+- **THEN** 不再施加任何 Δv，且机动记录 aborted 状态
 
-### Requirement: Telemetry snapshot
-The simulation SHALL expose a read-only snapshot containing the current clock, satellite state, active maneuver, altitude, speed, mass, and remaining propellant for downstream consumers.
+### Requirement: 遥测快照
+仿真 SHALL 暴露只读快照，包含当前时钟、卫星状态、活动机动、高度、速度、质量与剩余推进剂，供下游消费者使用。
 
-#### Scenario: Snapshot reflects current state
-- **WHEN** a consumer requests a telemetry snapshot at a given instant
-- **THEN** the snapshot's epoch matches the clock and its state reflects propagation at that epoch
+#### Scenario: 快照反映当前状态
+- **WHEN** 消费者在某时刻请求遥测快照
+- **THEN** 快照的历元与时钟一致，且状态反映该历元的传播结果
 
-#### Scenario: Propellant decreases after burn
-- **WHEN** a maneuver completes
-- **THEN** the snapshot's remaining propellant is reduced by the maneuver's estimated usage and mass is updated accordingly
+#### Scenario: 点火后推进剂减少
+- **WHEN** 机动完成
+- **THEN** 快照的剩余推进剂减少该机动的估算用量，质量相应更新
 
-### Requirement: GNC seam
-The simulation SHALL define a controller interface through which a future guidance and control implementation can supply delta-V commands, without requiring changes to the clock or telemetry contracts.
+### Requirement: GNC 缝
+仿真 SHALL 定义一个控制器接口，使未来的制导与控制实现能够提供 Δv 指令，而无需改动时钟或遥测契约。
 
-#### Scenario: Controller boundary exists
-- **WHEN** a controller implementing the defined interface is provided
-- **THEN** the simulation can consume its delta-V command in place of a precomputed maneuver without altering consumers
+#### Scenario: 控制器边界存在
+- **WHEN** 提供一个实现了该接口的控制器
+- **THEN** 仿真可用其 Δv 指令替代预设计算的机动，且不改变消费者
 
-#### Scenario: Demo runs without controller
-- **WHEN** no external controller is provided
-- **THEN** the simulation uses precomputed maneuvers and remains fully functional
+#### Scenario: 无控制器时演示运行
+- **WHEN** 未提供外部控制器
+- **THEN** 仿真使用预设计算的机动并保持完整功能

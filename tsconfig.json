@@ -20,7 +20,8 @@
       "@sim/*": ["packages/sim/*"],
       "@render/*": ["packages/render/*"],
       "@ui/*": ["packages/ui/*"],
-      "@scenarios/*": ["packages/scenarios/*"]
+      "@scenarios/*": ["packages/scenarios/*"],
+      "@i18n/*": ["packages/i18n/*"]
     }
   },
   "include": ["apps/web/**/*.ts", "packages/**/*.ts", "tests/**/*.ts"]

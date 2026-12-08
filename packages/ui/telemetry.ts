@@ -1,46 +1,63 @@
 import type { TelemetrySnapshot } from '@contracts/index';
+import { t, formatDate, formatNumber, type MessageKey } from '@i18n/index';
 
 const FIELDS = [
-  ['epoch', 'UTC Epoch'],
-  ['altitude', 'Altitude (km)'],
-  ['speed', 'Speed (km/s)'],
-  ['apogee', 'Apogee (km)'],
-  ['perigee', 'Perigee (km)'],
-  ['mass', 'Mass (kg)'],
-  ['propellant', 'Propellant (kg)'],
-] as const;
+  ['epoch', 'telemetry.epoch'],
+  ['altitude', 'telemetry.altitude'],
+  ['speed', 'telemetry.speed'],
+  ['apogee', 'telemetry.apogee'],
+  ['perigee', 'telemetry.perigee'],
+  ['mass', 'telemetry.mass'],
+  ['propellant', 'telemetry.propellant'],
+] as const satisfies readonly (readonly [string, MessageKey])[];
 
 export interface TelemetryHUD {
   root: HTMLElement;
   update(snapshot: TelemetrySnapshot): void;
+  rerender(): void;
 }
 
 export function createTelemetryHUD(parent: HTMLElement): TelemetryHUD {
   const root = document.createElement('div');
   root.className = 'ow-telemetry';
-  root.innerHTML = FIELDS.map(([key, label]) =>
-    `<div class="ow-tel-row"><span class="ow-tel-label">${label}</span><span class="ow-tel-value" data-field="${key}">—</span></div>`,
-  ).join('');
   parent.appendChild(root);
 
-  const values = new Map<string, HTMLElement>();
-  for (const [key] of FIELDS) {
-    values.set(key, root.querySelector(`[data-field="${key}"]`) as HTMLElement);
+  let lastSnapshot: TelemetrySnapshot | undefined;
+
+  function renderStatic(): void {
+    root.innerHTML = FIELDS.map(
+      ([key, labelKey]) =>
+        `<div class="ow-tel-row"><span class="ow-tel-label">${t(labelKey)}</span><span class="ow-tel-value" data-field="${key}">—</span></div>`,
+    ).join('');
+  }
+
+  renderStatic();
+
+  function apply(snapshot: TelemetrySnapshot): void {
+    const { state } = snapshot;
+    const a = state.elements.semiMajorAxisKm;
+    const e = state.elements.eccentricity;
+    const n2 = (value: number) => formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const n1 = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const n4 = (value: number) => formatNumber(value, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    root.querySelector('[data-field="epoch"]')!.textContent = formatDate(snapshot.clock.epoch);
+    root.querySelector('[data-field="altitude"]')!.textContent = n1(snapshot.altitudeKm);
+    root.querySelector('[data-field="speed"]')!.textContent = n4(snapshot.speedKmS);
+    root.querySelector('[data-field="apogee"]')!.textContent = n1(a * (1 + e) - 6378.137);
+    root.querySelector('[data-field="perigee"]')!.textContent = n1(a * (1 - e) - 6378.137);
+    root.querySelector('[data-field="mass"]')!.textContent = n2(state.massKg);
+    root.querySelector('[data-field="propellant"]')!.textContent = n2(state.propellantKg);
   }
 
   return {
     root,
     update(snapshot) {
-      const { state } = snapshot;
-      const a = state.elements.semiMajorAxisKm;
-      const e = state.elements.eccentricity;
-      values.get('epoch')!.textContent = snapshot.clock.epoch.replace('T', ' ').replace('.000Z', 'Z');
-      values.get('altitude')!.textContent = snapshot.altitudeKm.toFixed(1);
-      values.get('speed')!.textContent = snapshot.speedKmS.toFixed(4);
-      values.get('apogee')!.textContent = (a * (1 + e) - 6378.137).toFixed(1);
-      values.get('perigee')!.textContent = (a * (1 - e) - 6378.137).toFixed(1);
-      values.get('mass')!.textContent = state.massKg.toFixed(2);
-      values.get('propellant')!.textContent = state.propellantKg.toFixed(2);
+      lastSnapshot = snapshot;
+      apply(snapshot);
+    },
+    rerender() {
+      renderStatic();
+      if (lastSnapshot) apply(lastSnapshot);
     },
   };
 }

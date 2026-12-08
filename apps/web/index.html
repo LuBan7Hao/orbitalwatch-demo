@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OrbitalWatch-Demo</title>
+    <title>OrbitalWatch 演示</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='22' fill='%233d6fa8'/><ellipse cx='50' cy='50' rx='45' ry='18' fill='none' stroke='%23ffcc66' stroke-width='4' transform='rotate(-25 50 50)'/></svg>" />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #05070d; color: #e6e9f0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
       #app { position: fixed; inset: 0; }
+      .ow-lang-switch { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:20;
+        background:rgba(10,14,24,.88); border:1px solid #253049; border-radius:8px; padding:6px 10px;
+        color:#e6e9f0; font-size:12px; cursor:pointer; }
+      .ow-lang-switch:hover { background:#263a63; }
     </style>
   </head>
   <body>

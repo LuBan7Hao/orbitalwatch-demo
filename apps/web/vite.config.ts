@@ -20,6 +20,7 @@ export default defineConfig({
       '@render': resolve(repo, 'packages/render'),
       '@ui': resolve(repo, 'packages/ui'),
       '@scenarios': resolve(repo, 'packages/scenarios'),
+      '@i18n': resolve(repo, 'packages/i18n'),
     },
   },
   test: {
