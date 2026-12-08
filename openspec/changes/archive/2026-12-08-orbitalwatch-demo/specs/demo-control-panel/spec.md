@@ -1,51 +1,51 @@
-# Spec Delta
+# 规格增量
 
 ## Purpose
 
-Gives the presenter controls for time, maneuvers, and scenarios, plus always-visible telemetry and disclaimer labels that state the demo-level approximations honestly.
+为演示者提供时间、机动与场景控制，加上常驻遥测与免责标注，如实陈述演示级近似。
 
 ## ADDED Requirements
 
-### Requirement: Telemetry display
-The control panel SHALL display current UTC epoch, altitude, speed, apogee, perigee, mass, and remaining propellant from the simulation snapshot.
+### Requirement: 遥测显示
+控制面板 SHALL 显示来自仿真快照的当前 UTC 历元、高度、速度、远地点、近地点、质量与剩余推进剂。
 
-#### Scenario: Telemetry updates with time
-- **WHEN** the simulation clock advances
-- **THEN** the displayed telemetry values update to match the current snapshot
+#### Scenario: 遥测随时间更新
+- **WHEN** 仿真时钟推进
+- **THEN** 显示的遥测数值更新为与当前快照一致
 
-#### Scenario: Post-maneuver mass and propellant
-- **WHEN** a maneuver completes
-- **THEN** the displayed mass and propellant reflect the post-burn values
+#### Scenario: 机动后质量与推进剂
+- **WHEN** 机动完成
+- **THEN** 显示的质量与推进剂反映点火后的数值
 
-### Requirement: Time and maneuver controls
-The control panel SHALL expose play/pause, speed selection, single-step, reset, a target-altitude input, a Hohmann execute button, and a reset-to-original-TLE button.
+### Requirement: 时间与机动控制
+控制面板 SHALL 提供播放/暂停、倍速选择、单步、重置、目标高度输入、霍曼执行按钮以及恢复原始 TLE 按钮。
 
-#### Scenario: Change speed
-- **WHEN** the presenter selects a different speed multiplier
-- **THEN** the simulation clock adopts that multiplier
+#### Scenario: 改变倍速
+- **WHEN** 演示者选择不同倍速
+- **THEN** 仿真时钟采用该倍速
 
-#### Scenario: Execute Hohmann transfer
-- **WHEN** the presenter enters a valid target altitude and clicks execute
-- **THEN** the system plans and begins the Hohmann maneuver and shows its delta-V and propellant estimate
+#### Scenario: 执行霍曼转移
+- **WHEN** 演示者输入合法目标高度并点击执行
+- **THEN** 系统规划并开始霍曼机动，显示其 Δv 与推进剂估算
 
-#### Scenario: Reset to original TLE
-- **WHEN** the presenter clicks reset-to-original-TLE
-- **THEN** the satellite returns to the initial TLE-defined orbit and the post-maneuver propagation source is cleared
+#### Scenario: 恢复原始 TLE
+- **WHEN** 演示者点击恢复原始 TLE
+- **THEN** 卫星回到初始 TLE 定义的轨道，且机动后传播源被清除
 
-### Requirement: Scenario switching
-The control panel SHALL allow the presenter to load any bundled preset scenario and SHALL reset the clock and visualization to that scenario.
+### Requirement: 场景切换
+控制面板 SHALL 允许演示者加载任意内置预设场景，并 SHALL 将时钟与可视化重置到该场景。
 
-#### Scenario: Load a different scenario
-- **WHEN** a preset scenario is selected
-- **THEN** the simulation loads its TLE and epoch, the camera adopts its viewpoint, and the clock resets
+#### Scenario: 加载不同场景
+- **WHEN** 选择某个预设场景
+- **THEN** 仿真加载其 TLE 与历元、相机采用其机位，且时钟重置
 
-### Requirement: Always-visible demo disclaimers
-The control panel SHALL keep visible labels stating the coordinate frame, the UTC time basis without leap-second or TAI/GPS modeling, and that post-maneuver orbits are demo two-body/J2 models not recomputed from TLE.
+### Requirement: 常驻演示免责标注
+控制面板 SHALL 常驻显示标注，声明坐标系、仅 UTC 时间基准（未建模闰秒或 TAI/GPS 偏移），以及机动后轨道为演示用二体/J2 模型、并非由 TLE 重新计算。
 
-#### Scenario: Disclaimers always present
-- **WHEN** the demo is running in any state
-- **THEN** the disclaimer labels are continuously visible and do not disappear after a maneuver
+#### Scenario: 免责标注始终存在
+- **WHEN** 演示处于任意运行状态
+- **THEN** 免责标注持续可见，不会在机动后消失
 
-#### Scenario: Post-maneuver warning
-- **WHEN** a maneuver has completed
-- **THEN** the UI additionally indicates that the current orbit is a demonstration model not suitable for real operations
+#### Scenario: 机动后警告
+- **WHEN** 机动已完成
+- **THEN** UI 额外提示当前轨道为演示模型，不适用于真实业务

@@ -7,6 +7,11 @@ import {
   createLabels,
   updatePostManeuverWarning,
   UI_CSS,
+  t,
+  getLocale,
+  toggleLocale,
+  onLocaleChange,
+  localizeErrorMessage,
 } from '@ui/index';
 
 const app = document.getElementById('app')!;
@@ -53,9 +58,9 @@ const panel = createPanel(overlay, {
       panel.showError(undefined);
       panel.showPlanning(maneuver);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      panel.showError(`Maneuver planning failed: ${message}`);
-      console.warn('Maneuver planning failed:', message);
+      const raw = err instanceof Error ? err.message : String(err);
+      panel.showError(t('error.planningFailed', { message: localizeErrorMessage(raw) }));
+      console.warn('Maneuver planning failed:', raw);
     }
     refresh();
   },
@@ -86,13 +91,46 @@ panel.setScenarios(SCENARIOS.map((s) => ({ id: s.id, name: s.name })));
 sim.clock.setRate(Number(panel.rate.value));
 view.applyViewpoint(defaultScenario().cameraViewpoint);
 
+// Language switch — mounted in the document body, outside #app so it survives re-renders.
+const langButton = document.createElement('button');
+langButton.type = 'button';
+langButton.className = 'ow-lang-switch';
+langButton.setAttribute('data-role', 'locale');
+document.body.appendChild(langButton);
+
+function renderLangButton(): void {
+  const next = getLocale() === 'zh-CN' ? 'en' : 'zh-CN';
+  langButton.textContent = t(`locale.${next}` as Parameters<typeof t>[0]);
+  langButton.title = t('label.language');
+}
+renderLangButton();
+langButton.addEventListener('click', () => {
+  toggleLocale();
+});
+
+// All static UI text is re-rendered on locale change; simulation state is untouched.
+onLocaleChange(() => {
+  renderLangButton();
+  panel.rerender();
+  hud.rerender();
+  labels.rerender();
+  panel.setPlaying(sim.clock.playing);
+  panel.setPostWarningVisible(snapActiveCompleted());
+  refresh();
+});
+
+function snapActiveCompleted(): boolean {
+  return sim.snapshot().activeManeuver?.status === 'COMPLETED';
+}
+
 function refresh(): void {
   const snap = sim.snapshot();
   hud.update(snap);
   panel.showPlanning(snap.activeManeuver);
+  const completed = snap.activeManeuver?.status === 'COMPLETED';
   updatePostManeuverWarning(labels.postManeuverWarning, snap.activeManeuver?.status);
-  // Keep the panel warning in sync too.
-  panel.postWarning.style.display = snap.activeManeuver?.status === 'COMPLETED' ? 'block' : 'none';
+  labels.setWarningVisible(completed);
+  panel.setPostWarningVisible(completed);
   view.update(snap, sim);
 }
 
@@ -117,6 +155,8 @@ declare global {
       sim: Simulation;
       scenarioId: () => string;
       snapshot: () => ReturnType<Simulation['snapshot']>;
+      locale: () => string;
+      setLocale: (locale: 'zh-CN' | 'en') => void;
     };
   }
 }
@@ -124,4 +164,9 @@ window.__orbitalwatch = {
   sim,
   scenarioId: () => currentScenarioId,
   snapshot: () => sim.snapshot(),
+  locale: () => getLocale(),
+  setLocale: (loc) => {
+    // Route through the same toggle path so listeners fire.
+    if (loc !== getLocale()) toggleLocale();
+  },
 };

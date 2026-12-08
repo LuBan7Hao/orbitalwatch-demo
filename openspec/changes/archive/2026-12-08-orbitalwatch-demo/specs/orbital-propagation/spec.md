@@ -1,62 +1,62 @@
-# Spec Delta
+# 规格增量
 
 ## Purpose
 
-Provides the pure-TypeScript orbital mechanics kernel that parses TLEs, propagates satellite states with SGP4 or a Kepler+J2 demo model, and computes Hohmann transfer parameters with no dependency on any rendering layer.
+提供纯 TypeScript 的轨道力学内核，解析 TLE、使用 SGP4 或 Kepler+J2 演示模型传播卫星状态，并计算霍曼转移参数，且不依赖任何渲染层。
 
 ## ADDED Requirements
 
-### Requirement: TLE parsing
-The kernel SHALL parse a two-line TLE into classical orbital elements and a UTC epoch, and SHALL reject malformed input with a descriptive error rather than producing silent garbage.
+### Requirement: TLE 解析
+内核 SHALL 将两行 TLE 解析为经典轨道根数与 UTC 历元，并 SHALL 以描述性错误拒绝畸形输入，而不是静默地产出垃圾数据。
 
-#### Scenario: Valid TLE parsed
-- **WHEN** a valid two-line TLE string is submitted to the parser
-- **THEN** the kernel returns the six classical elements and the epoch as an ISO 8601 UTC string
+#### Scenario: 合法 TLE 被解析
+- **WHEN** 向解析器提交合法的两行 TLE 字符串
+- **THEN** 内核返回六个经典根数以及 ISO 8601 UTC 字符串形式的历元
 
-#### Scenario: Malformed TLE rejected
-- **WHEN** a TLE with an invalid checksum or wrong line count is submitted
-- **THEN** the kernel returns an error identifying the offending line and does not emit a state
+#### Scenario: 畸形 TLE 被拒绝
+- **WHEN** 提交校验和无效或行数错误的 TLE
+- **THEN** 内核返回标识出错行的错误，且不输出任何状态
 
-### Requirement: SGP4 propagation
-The kernel SHALL propagate a parsed TLE to any requested epoch and SHALL return position in km and velocity in km/s expressed in TEME (ECI) frame.
+### Requirement: SGP4 传播
+内核 SHALL 将解析后的 TLE 传播至任意请求历元，并 SHALL 返回以 TEME（ECI）坐标系表示的位置（km）与速度（km/s）。
 
-#### Scenario: Propagate to target epoch
-- **WHEN** a parsed TLE and a target UTC epoch are given
-- **THEN** the kernel returns a state whose position and velocity are TEME vectors at that epoch
+#### Scenario: 传播至目标历元
+- **WHEN** 给定解析后的 TLE 与目标 UTC 历元
+- **THEN** 内核返回其位置与速度均为该历元 TEME 向量的状态
 
-#### Scenario: Standard vector consistency
-- **WHEN** a known reference TLE is propagated to a reference epoch
-- **THEN** the resulting position and velocity match the published SGP4 test vector within the documented tolerance
+#### Scenario: 标准向量一致性
+- **WHEN** 将已知参考 TLE 传播至参考历元
+- **THEN** 所得位置与速度在文档规定的容差内与公开的 SGP4 测试向量一致
 
-### Requirement: Demonstration propagation after a maneuver
-After a maneuver, the kernel SHALL propagate the new orbit with a two-body model plus J2 secular drift, and SHALL NOT re-propagate using the original TLE.
+### Requirement: 机动后的演示传播
+机动完成后，内核 SHALL 使用二体模型加 J2 长期项传播新轨道，且 SHALL NOT 使用原始 TLE 重新传播。
 
-#### Scenario: Post-maneuver state source
-- **WHEN** a maneuver has completed and a later epoch is requested
-- **THEN** the returned state is marked with a post-maneuver source and is derived from Kepler+J2 propagation
+#### Scenario: 机动后状态来源
+- **WHEN** 机动已完成且请求更晚的历元
+- **THEN** 返回的状态被标记为机动后来源，并由 Kepler+J2 传播导出
 
-#### Scenario: No snap-back to original orbit
-- **WHEN** time advances well past a completed maneuver
-- **THEN** the satellite position does not return to the original TLE-defined trajectory
+#### Scenario: 不弹回原轨道
+- **WHEN** 时间推进到已完成机动之后很久
+- **THEN** 卫星位置不回到原始 TLE 定义的轨迹
 
-### Requirement: Hohmann transfer computation
-The kernel SHALL compute the two impulsive delta-V magnitudes, transfer ellipse, flight time, and propellant usage for a Hohmann transfer from the current orbit to a target altitude, using a rocket-equation estimate with a documented specific impulse.
+### Requirement: 霍曼转移计算
+内核 SHALL 计算从当前轨道到目标高度进行霍曼转移所需的两个脉冲 Δv 幅值、转移椭圆、飞行时间与推进剂用量，使用带文档说明的比冲的火箭方程估算。
 
-#### Scenario: Raise from circular orbit
-- **WHEN** a near-circular starting orbit and a higher target altitude are given
-- **THEN** the kernel returns two delta-V values, a transfer ellipse, a flight time, and a propellant mass estimate
+#### Scenario: 从圆轨道升轨
+- **WHEN** 给定近圆起始轨道与更高的目标高度
+- **THEN** 内核返回两个 Δv 值、转移椭圆、飞行时间与推进剂质量估算
 
-#### Scenario: Invalid target rejected
-- **WHEN** the target altitude is below the starting orbit's perigee or otherwise non-physical
-- **THEN** the kernel returns a validation error instead of a delta-V
+#### Scenario: 非法目标被拒绝
+- **WHEN** 目标高度低于起始轨道近地点或物理上不成立
+- **THEN** 内核返回校验错误而不是 Δv
 
-### Requirement: Coordinate and time basis labeling
-Every propagated state SHALL explicitly declare its reference frame and its time basis as UTC, and SHALL NOT silently mix TEME, J2000, or ECEF coordinates.
+### Requirement: 坐标与时间基准标注
+每个传播状态 SHALL 显式声明其参考坐标系及其 UTC 时间基准，且 SHALL NOT 静默混用 TEME、J2000 或 ECEF 坐标。
 
-#### Scenario: Frame declared on output
-- **WHEN** any state is produced by the kernel
-- **THEN** the state includes an explicit frame field set to TEME and an epoch expressed in UTC
+#### Scenario: 输出上标注坐标系
+- **WHEN** 内核产出任意状态
+- **THEN** 该状态包含显式 frame 字段（设为 TEME）以及以 UTC 表示的历元
 
-#### Scenario: No hidden time-scale conversion
-- **WHEN** a UTC epoch is supplied for propagation
-- **THEN** propagation uses that UTC value without applying undisclosed TAI or GPS offsets
+#### Scenario: 无隐藏时间尺度转换
+- **WHEN** 为传播提供 UTC 历元
+- **THEN** 传播直接使用该 UTC 值，不施加未披露的 TAI 或 GPS 偏移

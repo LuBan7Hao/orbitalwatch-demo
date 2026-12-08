@@ -1,29 +1,29 @@
-# Spec Delta
+# 规格增量
 
 ## Purpose
 
-Defines the bundled scenario data that lets a presenter one-click load a realistic starting orbit and that serves as deterministic input for regression tests.
+定义内置的预设场景数据，使演示者能一键加载真实起始轨道，并作为回归测试的确定性输入。
 
 ## ADDED Requirements
 
-### Requirement: Bundled scenarios
-The system SHALL ship at least two preset scenarios, one low-Earth-orbit example and one geostationary example, each containing a TLE, initial epoch, camera viewpoint, talking points, and a recommended maneuver.
+### Requirement: 内置场景
+系统 SHALL 至少附带两个预设场景，一个近地轨道示例与一个地球同步轨道示例，每个场景包含 TLE、初始历元、相机机位、讲解要点与推荐机动。
 
-#### Scenario: Scenario catalogue available
-- **WHEN** the demo starts
-- **THEN** at least the LEO and GEO scenarios are selectable
+#### Scenario: 场景目录可用
+- **WHEN** 演示启动
+- **THEN** 至少可选择 LEO 与 GEO 场景
 
-#### Scenario: Scenario fields complete
-- **WHEN** any bundled scenario is inspected
-- **THEN** it contains a valid TLE, an initial UTC epoch, a camera viewpoint, talking points, and a recommended maneuver
+#### Scenario: 场景字段完整
+- **WHEN** 检查任意内置场景
+- **THEN** 它包含合法 TLE、初始 UTC 历元、相机机位、讲解要点与推荐机动
 
-### Requirement: Scenario data purity
-Scenarios SHALL be declarative data only, with no embedded simulation or rendering logic.
+### Requirement: 场景数据纯度
+场景 SHALL 仅为声明式数据，不含任何嵌入式仿真或渲染逻辑。
 
-#### Scenario: Data-only scenario
-- **WHEN** a scenario is loaded
-- **THEN** it supplies configuration values only and does not execute code
+#### Scenario: 纯数据场景
+- **WHEN** 加载某个场景
+- **THEN** 它只提供配置值，不执行代码
 
-#### Scenario: Reusable as test input
-- **WHEN** a core regression test needs a known starting state
-- **THEN** the scenario's TLE and epoch can be used directly as that input
+#### Scenario: 可作为测试输入复用
+- **WHEN** 核心回归测试需要已知起始状态
+- **THEN** 可直接使用该场景的 TLE 与历元作为输入
